@@ -1208,12 +1208,26 @@ app.use((req, res, next) => {
   next();
 });
 
+// Adresses secondaires d'une même page : redirection permanente vers l'URL canonique
+// (évite les « pages en double » dans la Search Console), en conservant les paramètres.
+const ALIAS_PAGES = {
+  "/le-club": "/leclub",
+  "/ppl": "/formation",
+  "/postppl": "/post-ppl",
+  "/inscription": "/adhesion",
+};
+for (const [alias, cible] of Object.entries(ALIAS_PAGES)) {
+  app.get(alias, (req, res) => {
+    const q = req.originalUrl.indexOf("?");
+    res.redirect(301, cible + (q >= 0 ? req.originalUrl.slice(q) : ""));
+  });
+}
+
 app.use(express.static(path.join(__dirname)));
 
 // ── PAGES ─────────────────────────────────────────────────────────────
 app.get("/ppv",            (req, res) => res.sendFile(path.join(__dirname, "ppv.html")));
 app.get("/leclub",         (req, res) => res.sendFile(path.join(__dirname, "leclub.html")));
-app.get("/le-club",        (req, res) => res.sendFile(path.join(__dirname, "leclub.html")));
 app.get("/la-flotte",      (req, res) => res.sendFile(path.join(__dirname, "laflotte.html")));
 // Devis de masse et centrage : accès libre par lien, non référencé
 app.get("/masse-centrage", (req, res) => {
@@ -1221,9 +1235,7 @@ app.get("/masse-centrage", (req, res) => {
   res.sendFile(path.join(__dirname, "masse-centrage.html"));
 });
 app.get("/formation",      (req, res) => res.sendFile(path.join(__dirname, "ppl.html")));
-app.get("/ppl",            (req, res) => res.sendFile(path.join(__dirname, "ppl.html")));
 app.get("/post-ppl",       (req, res) => res.sendFile(path.join(__dirname, "postppl.html")));
-app.get("/postppl",        (req, res) => res.sendFile(path.join(__dirname, "postppl.html")));
 app.get("/aerodrome",      (req, res) => res.sendFile(path.join(__dirname, "aerodrome.html")));
 app.get("/contact",        (req, res) => res.sendFile(path.join(__dirname, "contact.html")));
 // /tarifs : ancienne adresse du formulaire — redirection permanente vers l'URL canonique
@@ -1232,7 +1244,6 @@ app.get("/tarifs", (req, res) => {
   res.redirect(301, "/adhesion" + (q >= 0 ? req.originalUrl.slice(q) : ""));
 });
 app.get("/adhesion",       (req, res) => res.sendFile(path.join(__dirname, "index.html")));
-app.get("/inscription",    (req, res) => res.sendFile(path.join(__dirname, "index.html")));
 app.get("/statuts",        (req, res) => res.sendFile(path.join(__dirname, "statuts.html")));
 app.get("/reglement",      (req, res) => res.sendFile(path.join(__dirname, "reglement.html")));
 
